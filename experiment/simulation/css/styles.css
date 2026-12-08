@@ -1,0 +1,463 @@
+/* Global Reset & Base Typography */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #f4f6f9;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+/* Top Header & Virtual Labs Branding */
+.top-header {
+  background-color: #ffffff;
+  border-bottom: 4px solid #f97316;
+  padding: 6px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.menu-btn {
+  font-size: 1.4rem;
+  background: none;
+  border: none;
+  border-right: 1px solid #e5e7eb;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 6px 12px 6px 4px;
+}
+
+.menu-btn:hover {
+  color: #111827;
+}
+
+.vl-logo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+}
+
+.vl-logo-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1.5px solid #4b5563;
+  padding-bottom: 2px;
+}
+
+.vl-wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.02;
+}
+
+.vl-wordmark .w-virtual {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #21618c;
+  letter-spacing: -0.3px;
+}
+
+.vl-wordmark .w-labs {
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: #82b74b;
+  letter-spacing: -0.3px;
+}
+
+.vl-initiative {
+  font-size: 0.62rem;
+  color: #4b5563;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* Breadcrumb Bar */
+.breadcrumb {
+  background-color: #ffffff;
+  padding: 12px 24px;
+  font-size: 1.05rem;
+  color: #2563eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.breadcrumb span {
+  color: #6b7280;
+  margin: 0 6px;
+}
+
+/* Main Workspace: Sidebar + Content */
+.lab-container {
+  display: flex;
+  min-height: calc(100vh - 122px);
+}
+
+.sidebar {
+  width: 210px;
+  background-color: #ffffff;
+  border-right: 1px solid #e5e7eb;
+  padding-top: 10px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.sidebar.collapsed {
+  display: none;
+}
+
+.nav-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 4px solid transparent;
+  padding: 13px 22px;
+  font-size: 0.98rem;
+  color: #374151;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  background-color: #f9fafb;
+}
+
+.nav-item.active {
+  color: #ea580c;
+  font-weight: 600;
+  border-left-color: #ea580c;
+  background-color: #fff7ed;
+}
+
+/* Main Content Area & Experiment Title */
+.main-content {
+  flex: 1;
+  padding: 24px 32px;
+  background-color: #ffffff;
+}
+
+.exp-title {
+  text-align: right;
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: #0284c7;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.section-heading {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 14px;
+}
+
+p,
+li {
+  line-height: 1.65;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+  margin-bottom: 14px;
+}
+
+code {
+  background-color: #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+/* Reusable Container Box & Buttons */
+.box {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 16px;
+  background-color: #f8fafc;
+}
+
+.box-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.btn {
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-right: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-blue {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+.btn-blue:hover {
+  background-color: #0369a1;
+}
+
+.btn-gray {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+.btn-gray:hover {
+  background-color: #cbd5e1;
+}
+
+/* Simulation: User Input, Output Cards & Graph */
+.sim-grid {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.ctrl {
+  margin-bottom: 14px;
+}
+
+.ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 5px;
+}
+
+.ctrl-head input[type="number"] {
+  width: 74px;
+  padding: 4px 6px;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  text-align: right;
+  font-weight: 600;
+  background-color: #ffffff;
+}
+
+.ctrl input[type="range"] {
+  width: 100%;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.output-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.out-card {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+}
+
+.out-card small {
+  color: #64748b;
+  font-size: 0.78rem;
+  display: block;
+}
+
+.out-card strong {
+  font-size: 1.15rem;
+  color: #0f766e;
+  display: block;
+  margin-top: 3px;
+}
+
+.graph-wrap {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.graph-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+canvas {
+  width: 100%;
+  height: 270px;
+  background-color: #0b1324;
+  border-radius: 6px;
+  display: block;
+}
+
+.sim-summary {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: #334155;
+  background-color: #f1f5f9;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+/* Pretest & Posttest (10 Questions Each) */
+.quiz-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-card p {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.quiz-card label {
+  display: block;
+  padding: 4px 0;
+  cursor: pointer;
+  color: #334155;
+  font-size: 0.94rem;
+}
+
+.quiz-status {
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* References Grid (Books & Techniques) */
+.ref-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+/* Student Feedback Form */
+.fb-form {
+  max-width: 680px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 8px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  background-color: #ffffff;
+}
+
+.fb-receipt {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background-color: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+  border-radius: 6px;
+  display: none;
+  font-size: 0.9rem;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 900px) {
+  .sim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .ref-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .main-content {
+    padding: 18px 16px;
+  }
+
+  .exp-title {
+    font-size: 1.25rem;
+    text-align: left;
+  }
+}
+
+@media (max-width: 680px) {
+  .output-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

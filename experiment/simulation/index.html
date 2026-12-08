@@ -1,13 +1,972 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<!-- Add CSS at the head of HTML file -->
-    <link rel="stylesheet" href="./css/main.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Labs - Pulse Oximetry (SpO2) Circuit Emulation and Calibration</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+
+    /* Top Header matching Virtual Labs UI */
+    .top-header {
+      background: #ffffff;
+      border-bottom: 4px solid #f97316;
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .menu-btn {
+      font-size: 1.4rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #6b7280;
+      padding: 6px 10px;
+      border-right: 1px solid #e5e7eb;
+    }
+
+    .vl-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .vl-logo-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1.5px solid #4b5563;
+      padding-bottom: 2px;
+    }
+
+    .vl-wordmark {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.02;
+    }
+
+    .vl-wordmark .w-virtual {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #21618c;
+      letter-spacing: -0.3px;
+    }
+
+    .vl-wordmark .w-labs {
+      font-size: 1.45rem;
+      font-weight: 400;
+      color: #82b74b;
+      letter-spacing: -0.3px;
+    }
+
+    .vl-initiative {
+      font-size: 0.62rem;
+      color: #4b5563;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .breadcrumb {
+      background: #ffffff;
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      color: #2563eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .breadcrumb span {
+      color: #6b7280;
+      margin: 0 6px;
+    }
+
+    .lab-container {
+      display: flex;
+      min-height: calc(100vh - 122px);
+    }
+
+    .sidebar {
+      width: 210px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .sidebar.collapsed {
+      display: none;
+    }
+
+    .nav-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 13px 22px;
+      font-size: 0.98rem;
+      color: #374151;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: #f9fafb;
+    }
+
+    .nav-item.active {
+      color: #ea580c;
+      font-weight: 600;
+      border-left-color: #ea580c;
+      background: #fff7ed;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 24px 32px;
+      background: #ffffff;
+    }
+
+    .exp-title {
+      text-align: right;
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: #0284c7;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .section-heading {
+      font-size: 1.2rem;
+      color: #0f172a;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    p, li {
+      line-height: 1.65;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      padding-left: 22px;
+      margin-bottom: 14px;
+    }
+
+    /* Simulation Section */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .box-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .ctrl {
+      margin-bottom: 14px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .ctrl-head input[type="number"] {
+      width: 74px;
+      padding: 4px 6px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      text-align: right;
+      font-weight: 600;
+      background: #ffffff;
+    }
+
+    .ctrl input[type="range"] {
+      width: 100%;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-right: 8px;
+    }
+
+    .btn-blue {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-blue:hover {
+      background: #0369a1;
+    }
+
+    .btn-gray {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .output-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .output-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .out-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .out-card small {
+      color: #64748b;
+      font-size: 0.78rem;
+      display: block;
+    }
+
+    .out-card strong {
+      font-size: 1.15rem;
+      color: #0f766e;
+      display: block;
+      margin-top: 3px;
+    }
+
+    .graph-wrap {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .graph-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    canvas {
+      width: 100%;
+      height: 270px;
+      background: #0b1324;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .sim-summary {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-card p {
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .quiz-card label {
+      display: block;
+      padding: 4px 0;
+      cursor: pointer;
+      color: #334155;
+      font-size: 0.94rem;
+    }
+
+    .quiz-status {
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* References Cards */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .ref-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Feedback Form */
+    .fb-form {
+      max-width: 680px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #ffffff;
+    }
+
+    .fb-receipt {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 6px;
+      display: none;
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
 <body>
-		<!-- Your code goes here-->
+  <header class="top-header">
+    <div class="brand-left">
+      <button type="button" class="menu-btn" id="toggleSidebar" title="Toggle Navigation">☰</button>
+      <a href="#" class="vl-logo-box" aria-label="Virtual Labs">
+        <div class="vl-logo-top">
+          <!-- Virtual Labs Monitor + Green Flask & Gears SVG Logo -->
+          <svg width="56" height="46" viewBox="0 0 84 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Blue Monitor Frame -->
+            <rect x="10" y="16" width="64" height="40" rx="4" stroke="#2874a6" stroke-width="3.5" fill="#ffffff"/>
+            <!-- Monitor Stand -->
+            <path d="M36 56L33 63H51L48 56" stroke="#2874a6" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="25" y1="63" x2="59" y2="63" stroke="#2874a6" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Green Conical Flask emerging from monitor -->
+            <path d="M35 4H49M38 4V16L24 44C22.8 46.4 24.5 49 27.2 49H56.8C59.5 49 61.2 46.4 60 44L46 16V4" fill="#82b74b" stroke="#5b8c2a" stroke-width="2" stroke-linejoin="round"/>
+            <!-- White Gears inside Flask -->
+            <circle cx="38" cy="36" r="5.5" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="2.5 1.8"/>
+            <circle cx="38" cy="36" r="2" fill="#ffffff"/>
+            <circle cx="48" cy="31" r="4.2" stroke="#ffffff" stroke-width="2" stroke-dasharray="2 1.5"/>
+            <circle cx="48" cy="31" r="1.5" fill="#ffffff"/>
+          </svg>
+          <div class="vl-wordmark">
+            <span class="w-virtual">Virtual</span>
+            <span class="w-labs">Labs</span>
+          </div>
+        </div>
+        <div class="vl-initiative">An MoE Govt of India Initiative</div>
+      </a>
+    </div>
+  </header>
 
-	<!-- Add JS at the bottom of HTML file --> 
-        <script src="./js/main.js"></script>
+  <div class="breadcrumb">
+    Biomedical Engineering <span>&gt;</span> Medical Instrumentation &amp; Biological Signal Processing Lab <span>&gt;</span> Experiments
+  </div>
+
+  <div class="lab-container">
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="nav-item active" data-tab="aim">Aim</button>
+      <button type="button" class="nav-item" data-tab="theory">Theory</button>
+      <button type="button" class="nav-item" data-tab="pretest">Pretest</button>
+      <button type="button" class="nav-item" data-tab="procedure">Procedure</button>
+      <button type="button" class="nav-item" data-tab="simulation">Simulation</button>
+      <button type="button" class="nav-item" data-tab="posttest">Posttest</button>
+      <button type="button" class="nav-item" data-tab="references">References</button>
+      <button type="button" class="nav-item" data-tab="feedback">Feedback</button>
+    </aside>
+
+    <main class="main-content">
+      <h1 class="exp-title">Pulse Oximetry (SpO₂) Circuit Emulation and Calibration</h1>
+
+      <!-- 1. AIM -->
+      <section class="tab-panel active" id="aim">
+        <h2 class="section-heading">Aim</h2>
+        <p>To emulate a Red/IR pulse oximetry circuit, compute oxygen saturation ratios (SpO₂) using the Beer–Lambert law and photodetector signals, and calibrate readings under varying skin pigmentation and ambient light conditions.</p>
+      </section>
+
+      <!-- 2. THEORY -->
+      <section class="tab-panel" id="theory">
+        <h2 class="section-heading">Theory</h2>
+        <p>Pulse oximetry non-invasively estimates peripheral arterial oxygen saturation (SpO₂) by illuminating perfused tissue with Red (~660 nm) and Infrared (~940 nm) LEDs and detecting transmitted or reflected light with a photodiode.</p>
+        <ul>
+          <li><strong>Beer–Lambert Law:</strong> Optical absorbance depends on the molar extinction coefficient (&epsilon;), chromophore concentration (c), and optical path length (d): <code>A = &epsilon; &middot; c &middot; d</code>. Oxyhemoglobin (HbO₂) absorbs more IR light, while deoxyhemoglobin (Hb) absorbs more Red light.</li>
+          <li><strong>Ratio of Ratios (R):</strong> The pulsatile arterial component (AC) is normalized by the static tissue/venous baseline (DC) for both wavelengths: <code>R = (AC_red / DC_red) / (AC_ir / DC_ir)</code>.</li>
+          <li><strong>Calibration &amp; Disruption Factors:</strong> Skin pigmentation (melanin concentration) and ambient light interference alter DC baselines and signal-to-noise ratio, requiring transimpedance amplifier (TIA) gain calibration.</li>
+        </ul>
+      </section>
+
+      <!-- 3. PRETEST (10 QUESTIONS) -->
+      <section class="tab-panel" id="pretest">
+        <h2 class="section-heading">Pretest (10 Questions)</h2>
+        <div id="pretestContainer"></div>
+        <button type="button" class="btn btn-blue" onclick="evaluateQuiz('pre')">Submit Pretest</button>
+        <button type="button" class="btn btn-gray" onclick="resetQuiz('pre')">Reset</button>
+        <p id="preScoreBox" style="margin-top:12px; font-weight:700; color:#0f766e;"></p>
+      </section>
+
+      <!-- 4. PROCEDURE -->
+      <section class="tab-panel" id="procedure">
+        <h2 class="section-heading">Procedure</h2>
+        <ol>
+          <li>Complete the <strong>Pretest</strong> to verify foundational concepts of spectrophotometry and PPG signals.</li>
+          <li>Navigate to the <strong>Simulation</strong> tab.</li>
+          <li>Enter or adjust <strong>User Input</strong> values: Arterial SpO₂ (%), Heart Rate (BPM), Skin Pigmentation, Ambient Light (%), and Calibration Gain.</li>
+          <li>Observe the live <strong>Output</strong> parameters (Measured SpO₂, Ratio R, Red AC/DC, IR AC/DC) and the <strong>Simulated Graph</strong>.</li>
+          <li>Click <strong>Auto-Calibrate</strong> when ambient light or skin pigmentation introduces error, and verify the corrected reading.</li>
+          <li>Proceed to the <strong>Posttest</strong> (10 post-experiment questions) and submit your <strong>Feedback</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- 5. SIMULATION (USER INPUT & OUTPUT + LIVE GRAPH) -->
+      <section class="tab-panel" id="simulation">
+        <h2 class="section-heading">Simulation: User Input, Output &amp; Waveform</h2>
+        <div class="sim-grid">
+          <!-- User Input -->
+          <div class="box">
+            <div class="box-title">User Input</div>
+
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <label for="inSpo2">Arterial SpO₂ (%)</label>
+                <input type="number" id="numSpo2" min="65" max="100" step="1" value="98" />
+              </div>
+              <input type="range" id="inSpo2" min="65" max="100" step="1" value="98" />
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <label for="inHr">Heart Rate (BPM)</label>
+                <input type="number" id="numHr" min="45" max="170" step="1" value="72" />
+              </div>
+              <input type="range" id="inHr" min="45" max="170" step="1" value="72" />
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <label for="inPigment">Skin Pigmentation</label>
+                <input type="number" id="numPigment" min="0.6" max="1.8" step="0.05" value="1.0" />
+              </div>
+              <input type="range" id="inPigment" min="0.6" max="1.8" step="0.05" value="1.0" />
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <label for="inAmbient">Ambient Light (%)</label>
+                <input type="number" id="numAmbient" min="0" max="80" step="1" value="10" />
+              </div>
+              <input type="range" id="inAmbient" min="0" max="80" step="1" value="10" />
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <label for="inGain">Calibration Gain</label>
+                <input type="number" id="numGain" min="0.5" max="2.0" step="0.05" value="1.0" />
+              </div>
+              <input type="range" id="inGain" min="0.5" max="2.0" step="0.05" value="1.0" />
+            </div>
+
+            <button type="button" class="btn btn-blue" id="autoCalBtn">Auto-Calibrate</button>
+            <button type="button" class="btn btn-gray" id="resetSimBtn">Reset</button>
+          </div>
+
+          <!-- Output & Simulated Graph -->
+          <div class="box">
+            <div class="box-title">Simulation Output</div>
+
+            <div class="output-cards">
+              <div class="out-card">
+                <small>Measured SpO₂</small>
+                <strong id="outSpo2">--%</strong>
+              </div>
+              <div class="out-card">
+                <small>Ratio of Ratios (R)</small>
+                <strong id="outRatio">--</strong>
+              </div>
+              <div class="out-card">
+                <small>Red AC / DC</small>
+                <strong id="outRedMod">--</strong>
+              </div>
+              <div class="out-card">
+                <small>IR AC / DC</small>
+                <strong id="outIrMod">--</strong>
+              </div>
+            </div>
+
+            <div class="graph-wrap">
+              <div class="graph-top">
+                <span>Live Photodetector Output Graph</span>
+                <span>
+                  <span style="color:#fb7185;">● Red (660 nm)</span> &nbsp;
+                  <span style="color:#38bdf8;">● IR (940 nm)</span>
+                </span>
+              </div>
+              <canvas id="simGraph" width="660" height="270"></canvas>
+              <div class="sim-summary" id="graphStatus"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. POSTTEST (10 POST-EXPERIMENT QUESTIONS) -->
+      <section class="tab-panel" id="posttest">
+        <h2 class="section-heading">Posttest (10 Post-Experiment Questions)</h2>
+        <div id="posttestContainer"></div>
+        <button type="button" class="btn btn-blue" onclick="evaluateQuiz('post')">Submit Posttest</button>
+        <button type="button" class="btn btn-gray" onclick="resetQuiz('post')">Reset</button>
+        <p id="postScoreBox" style="margin-top:12px; font-weight:700; color:#0f766e;"></p>
+      </section>
+
+      <!-- 7. REFERENCES (BOOKS & TECHNIQUES) -->
+      <section class="tab-panel" id="references">
+        <h2 class="section-heading">References (Books &amp; Techniques)</h2>
+        <div class="ref-grid">
+          <div class="box">
+            <div class="box-title">Recommended Books</div>
+            <ul>
+              <li><strong>Webster, J. G. (Ed.).</strong> <em>Medical Instrumentation: Application and Design</em> (5th Ed.). Wiley. — Chapter on Optical Sensors &amp; Pulse Oximetry.</li>
+              <li><strong>Webster, J. G.</strong> <em>Design of Pulse Oximeters</em>. CRC Press / Institute of Physics Publishing.</li>
+              <li><strong>Khandpur, R. S.</strong> <em>Handbook of Biomedical Instrumentation</em>. McGraw Hill Education.</li>
+              <li><strong>Bronzino, J. D., &amp; Peterson, D. R.</strong> <em>Biomedical Engineering Fundamentals</em>. CRC Press.</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Techniques Used in Emulation</div>
+            <ul>
+              <li><strong>Dual-Wavelength Spectrophotometry:</strong> Time-division multiplexing of Red (660 nm) and Infrared (940 nm) LEDs onto a single photodiode.</li>
+              <li><strong>Beer–Lambert Optical Attenuation Modeling:</strong> Exponential absorption separation into static (DC) and pulsatile arterial (AC) paths.</li>
+              <li><strong>Ratio-of-Ratios (R) Normalization:</strong> Computing <code>(AC_red/DC_red) / (AC_ir/DC_ir)</code> to cancel LED intensity drift.</li>
+              <li><strong>Transimpedance Amplification (TIA) &amp; Ambient Cancellation:</strong> Photodiode current-to-voltage conversion with dark-phase ambient light subtraction.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FEEDBACK (STUDENT DETAILS) -->
+      <section class="tab-panel" id="feedback">
+        <h2 class="section-heading">Student Feedback Form</h2>
+        <form class="fb-form" id="studentFeedbackForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="stName">Student Name *</label>
+              <input type="text" id="stName" placeholder="Enter your full name" required />
+            </div>
+
+            <div class="form-field">
+              <label for="stRoll">Roll No *</label>
+              <input type="text" id="stRoll" placeholder="e.g., 230101045" required />
+            </div>
+
+            <div class="form-field">
+              <label for="stGmail">Gmail *</label>
+              <input type="email" id="stGmail" placeholder="yourname@gmail.com" required />
+            </div>
+
+            <div class="form-field">
+              <label for="stYear">Year *</label>
+              <select id="stYear" required>
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="stBranch">Branch *</label>
+              <input type="text" id="stBranch" placeholder="e.g., CSE / ECE / Biomedical" required />
+            </div>
+
+            <div class="form-field">
+              <label for="stInstitute">Institute Name *</label>
+              <input type="text" id="stInstitute" placeholder="Enter your college / institute name" required />
+            </div>
+
+            <div class="form-field full">
+              <label for="stComments">Experiment Feedback / Observations</label>
+              <textarea id="stComments" rows="3" placeholder="Write your feedback about the Pulse Oximetry simulation..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn btn-blue">Submit Feedback</button>
+            <button type="reset" class="btn btn-gray" id="resetFbBtn">Clear</button>
+          </div>
+
+          <div class="fb-receipt" id="fbReceipt"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Sidebar Toggle & Tab Switching
+    document.getElementById("toggleSidebar").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    const navItems = document.querySelectorAll(".nav-item");
+    const panels = document.querySelectorAll(".tab-panel");
+    navItems.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navItems.forEach((b) => b.classList.toggle("active", b === btn));
+        panels.forEach((p) => p.classList.toggle("active", p.id === btn.dataset.tab));
+      });
+    });
+
+    // 10 Pretest Questions & 10 Posttest Questions
+    const quizData = {
+      pre: [
+        { q: "1. Which physical law forms the basis of optical absorption in pulse oximetry?", opts: ["Beer–Lambert Law", "Ohm's Law", "Faraday's Law", "Hooke's Law"], ans: 0 },
+        { q: "2. What are the two standard LED wavelengths used in a pulse oximeter?", opts: ["450 nm and 550 nm", "660 nm (Red) and 940 nm (Infrared)", "300 nm and 700 nm", "800 nm and 1200 nm"], ans: 1 },
+        { q: "3. Which hemoglobin species absorbs more Red light (660 nm)?", opts: ["Oxyhemoglobin (HbO₂)", "Deoxyhemoglobin (Hb)", "Carboxyhemoglobin equally", "Plasma protein"], ans: 1 },
+        { q: "4. Which hemoglobin species absorbs more Infrared light (940 nm)?", opts: ["Deoxyhemoglobin (Hb)", "Oxyhemoglobin (HbO₂)", "Bilirubin", "Melanin only"], ans: 1 },
+        { q: "5. What does the AC component of a photoplethysmogram (PPG) represent?", opts: ["Static venous blood", "Bone absorption", "Pulsatile arterial blood volume changes", "Ambient room light"], ans: 2 },
+        { q: "6. What does the DC component of a PPG signal primarily represent?", opts: ["Non-pulsatile tissue, skin, bone, and venous blood", "Heart rate variability", "Arterial systolic peak only", "Power-line noise"], ans: 0 },
+        { q: "7. Which sensor converts transmitted optical intensity into an electrical current?", opts: ["Thermistor", "Photodetector (Photodiode)", "Piezoelectric crystal", "Strain gauge"], ans: 1 },
+        { q: "8. What is the normal healthy arterial SpO₂ range in humans?", opts: ["70% – 80%", "82% – 88%", "95% – 100%", "60% – 75%"], ans: 2 },
+        { q: "9. Why are two wavelengths required instead of a single wavelength?", opts: ["To measure temperature", "To distinguish HbO₂ from Hb independent of path length", "To increase LED brightness", "To reduce battery voltage"], ans: 1 },
+        { q: "10. What is the formula for the Ratio of Ratios (R)?", opts: ["(AC_red + DC_red) / (AC_ir + DC_ir)", "(AC_red / DC_red) / (AC_ir / DC_ir)", "(DC_red / AC_red) × (DC_ir / AC_ir)", "AC_red − AC_ir"], ans: 1 }
+      ],
+      post: [
+        { q: "1. In the simulation, when Arterial SpO₂ decreases from 98% to 75%, how does Ratio R behave?", opts: ["Ratio R increases significantly", "Ratio R becomes zero", "Ratio R remains constant", "Ratio R turns negative"], ans: 0 },
+        { q: "2. How does increasing Skin Pigmentation (melanin factor) affect the raw photodetector signal?", opts: ["Increases transmitted DC amplitude", "Attenuates baseline DC light intensity", "Doubles the heart rate", "Eliminates AC pulsation completely"], ans: 1 },
+        { q: "3. What happens to the simulated PPG waveform when Ambient Light (%) is increased?", opts: ["DC offset and random high-frequency noise increase", "Signal becomes completely noise-free", "Heart rate drops to 40 BPM", "IR channel turns off"], ans: 0 },
+        { q: "4. Why did high uncompensated ambient light cause an error in Measured SpO₂?", opts: ["It adds extra DC offset, distorting the AC/DC normalization", "It changes blood hemoglobin directly", "It cools down the LED", "It increases arterial pressure"], ans: 0 },
+        { q: "5. What is the purpose of clicking 'Auto-Calibrate' in the experiment?", opts: ["To reset heart rate to 0", "To adjust TIA Calibration Gain and minimize SpO₂ measurement error", "To turn off ambient light", "To change LED wavelength"], ans: 1 },
+        { q: "6. When Heart Rate (BPM) was increased from 60 to 140 BPM in the simulation, what changed on the graph?", opts: ["Pulse cycle frequency increased (more peaks per second)", "Only DC voltage shifted", "Red and IR colors swapped", "Calibration slope became zero"], ans: 0 },
+        { q: "7. At an SpO₂ of around 85%, what is the approximate value of Ratio R?", opts: ["~0.5", "~1.0", "~2.5", "~0.1"], ans: 1 },
+        { q: "8. Why is AC divided by DC (AC/DC) for each channel before taking their ratio?", opts: ["To normalize pulsatile signals against LED intensity and tissue thickness variations", "To amplify 50 Hz interference", "To convert analog to digital", "To remove systolic peaks"], ans: 0 },
+        { q: "9. Which circuit stage converts photodiode current into a measurable voltage signal?", opts: ["Transimpedance Amplifier (TIA)", "Bridge Rectifier", "Voltage Regulator", "Step-down Transformer"], ans: 0 },
+        { q: "10. How do real pulse oximeters reject ambient light during hardware operation?", opts: ["By time-multiplexing LEDs with a dark (both LEDs OFF) sampling phase", "By using a 50 Hz notch filter only", "By increasing skin pigmentation", "By lowering sampling rate to 1 Hz"], ans: 0 }
+      ]
+    };
+
+    function renderQuiz(type, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = quizData[type].map((item, idx) => `
+        <div class="quiz-card" id="${type}_card_${idx}">
+          <p>${item.q}</p>
+          ${item.opts.map((opt, oIdx) => `
+            <label>
+              <input type="radio" name="${type}_q_${idx}" value="${oIdx}" /> ${opt}
+            </label>
+          `).join("")}
+          <div class="quiz-status" id="${type}_stat_${idx}"></div>
+        </div>
+      `).join("");
+    }
+
+    function evaluateQuiz(type) {
+      let score = 0;
+      const list = quizData[type];
+      list.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="${type}_q_${idx}"]:checked`);
+        const statEl = document.getElementById(`${type}_stat_${idx}`);
+        if (!chosen) {
+          statEl.style.color = "#d97706";
+          statEl.textContent = "Not answered.";
+        } else if (Number(chosen.value) === item.ans) {
+          score++;
+          statEl.style.color = "#059669";
+          statEl.textContent = "✓ Correct";
+        } else {
+          statEl.style.color = "#dc2626";
+          statEl.textContent = `✗ Incorrect (Correct: ${item.opts[item.ans]})`;
+        }
+      });
+      document.getElementById(`${type}ScoreBox`).textContent = `Total Score: ${score} / ${list.length}`;
+    }
+
+    function resetQuiz(type) {
+      renderQuiz(type, type === "pre" ? "pretestContainer" : "posttestContainer");
+      document.getElementById(`${type}ScoreBox`).textContent = "";
+    }
+
+    renderQuiz("pre", "pretestContainer");
+    renderQuiz("post", "posttestContainer");
+
+    // Simulation Inputs & Live Output
+    const pairs = [
+      ["inSpo2", "numSpo2"],
+      ["inHr", "numHr"],
+      ["inPigment", "numPigment"],
+      ["inAmbient", "numAmbient"],
+      ["inGain", "numGain"]
+    ];
+
+    const val = (id) => Number(document.getElementById(id).value);
+
+    let simState = {
+      dcRed: 1.5, dcIr: 1.8, acRed: 0.05, acIr: 0.06,
+      modRed: 0.03, modIr: 0.033, R: 0.9, measuredSpo2: 98, ambient: 0.1
+    };
+
+    function computeSimulation(targetSpo2) {
+      const s = targetSpo2 / 100;
+      const pigment = val("inPigment");
+      const ambient = val("inAmbient") / 100;
+      const gain = val("inGain");
+
+      const absRed = 0.36 * s + 2.75 * (1 - s);
+      const absIr  = 0.92 * s + 0.56 * (1 - s);
+
+      const dcRed = Math.max(0.25, (1.85 / Math.pow(pigment, 0.85)) * Math.exp(-0.22 * absRed) * gain + ambient * 0.85);
+      const dcIr  = Math.max(0.25, (2.15 / Math.pow(pigment, 0.65)) * Math.exp(-0.22 * absIr) * gain + ambient * 0.50);
+
+      const snrScale = Math.max(0.3, 1 - ambient * 0.65);
+      const acRed = (0.055 * absRed * snrScale * gain) / Math.sqrt(pigment);
+      const acIr  = (0.055 * absIr  * snrScale * gain) / Math.pow(pigment, 0.35);
+
+      const modRed = acRed / dcRed;
+      const modIr  = acIr / dcIr;
+      const R = modRed / modIr;
+
+      const bias = ambient * 4.2 + (pigment - 1.0) * 1.6 - (gain - 1.0) * 2.5;
+      const measuredSpo2 = Math.min(100, Math.max(50, 110 - 25 * R - bias));
+
+      return { dcRed, dcIr, acRed, acIr, modRed, modIr, R, measuredSpo2, ambient };
+    }
+
+    function updateSimulationOutput() {
+      const targetSpo2 = val("inSpo2");
+      const hr = val("inHr");
+      const pigment = val("inPigment");
+      const ambientPct = val("inAmbient");
+      const gain = val("inGain");
+
+      simState = computeSimulation(targetSpo2);
+
+      document.getElementById("outSpo2").textContent = `${simState.measuredSpo2.toFixed(1)}%`;
+      document.getElementById("outRatio").textContent = simState.R.toFixed(3);
+      document.getElementById("outRedMod").textContent = simState.modRed.toFixed(4);
+      document.getElementById("outIrMod").textContent = simState.modIr.toFixed(4);
+
+      document.getElementById("graphStatus").textContent =
+        `Input → SpO₂: ${targetSpo2}%, HR: ${hr} BPM, Pigmentation: ${pigment.toFixed(2)}, Ambient: ${ambientPct}%, Gain: ${gain.toFixed(2)} | Output SpO₂: ${simState.measuredSpo2.toFixed(1)}%`;
+    }
+
+    pairs.forEach(([rId, nId]) => {
+      const r = document.getElementById(rId);
+      const n = document.getElementById(nId);
+      r.addEventListener("input", () => { n.value = r.value; updateSimulationOutput(); });
+      n.addEventListener("input", () => {
+        if (n.value === "") return;
+        const clamped = Math.min(Number(n.max), Math.max(Number(n.min), Number(n.value)));
+        r.value = clamped;
+        updateSimulationOutput();
+      });
+    });
+
+    document.getElementById("autoCalBtn").addEventListener("click", () => {
+      const target = val("inSpo2");
+      let bestG = val("inGain");
+      let minDiff = Infinity;
+      for (let g = 0.5; g <= 2.0; g += 0.05) {
+        document.getElementById("inGain").value = g.toFixed(2);
+        document.getElementById("numGain").value = g.toFixed(2);
+        const diff = Math.abs(computeSimulation(target).measuredSpo2 - target);
+        if (diff < minDiff) { minDiff = diff; bestG = g; }
+      }
+      document.getElementById("inGain").value = bestG.toFixed(2);
+      document.getElementById("numGain").value = bestG.toFixed(2);
+      updateSimulationOutput();
+    });
+
+    document.getElementById("resetSimBtn").addEventListener("click", () => {
+      const defaults = { inSpo2: 98, inHr: 72, inPigment: 1.0, inAmbient: 10, inGain: 1.0 };
+      Object.entries(defaults).forEach(([id, v]) => {
+        document.getElementById(id).value = v;
+        document.getElementById(pairs.find(([r]) => r === id)[1]).value = v;
+      });
+      updateSimulationOutput();
+    });
+
+    // Live PPG Graph
+    let phase = 0;
+    let lastTime = performance.now();
+
+    function ppgPulse(theta) {
+      const p = ((theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      return Math.exp(-Math.pow((p - 1.05) / 0.34, 2)) + 0.34 * Math.exp(-Math.pow((p - 2.15) / 0.44, 2));
+    }
+
+    function renderSimulatedGraph(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      const bpm = val("inHr");
+      phase += (bpm / 60) * 2 * Math.PI * dt;
+
+      const canvas = document.getElementById("simGraph");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 66) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 54) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const freqScale = 0.015 * (bpm / 72);
+      const drawTrace = (dc, ac, color, baseLine) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const samplePhase = phase - (w - x) * freqScale;
+          const noise = (Math.random() - 0.5) * simState.ambient * 18;
+          const y = Math.min(h - 10, Math.max(10, baseLine - (dc * 18) - (ppgPulse(samplePhase) * ac * 360) + noise));
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+
+      drawTrace(simState.dcIr, simState.acIr, "#38bdf8", h * 0.72);
+      drawTrace(simState.dcRed, simState.acRed, "#fb7185", h * 0.88);
+
+      requestAnimationFrame(renderSimulatedGraph);
+    }
+
+    updateSimulationOutput();
+    requestAnimationFrame(renderSimulatedGraph);
+
+    // Feedback Form Submission
+    document.getElementById("studentFeedbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const receipt = document.getElementById("fbReceipt");
+      const data = {
+        name: document.getElementById("stName").value.trim(),
+        roll: document.getElementById("stRoll").value.trim(),
+        gmail: document.getElementById("stGmail").value.trim(),
+        year: document.getElementById("stYear").value,
+        branch: document.getElementById("stBranch").value.trim(),
+        institute: document.getElementById("stInstitute").value.trim()
+      };
+      receipt.style.display = "block";
+      receipt.innerHTML = `
+        <strong>Feedback Submitted Successfully!</strong><br/>
+        Name: ${data.name} | Roll No: ${data.roll} | Gmail: ${data.gmail}<br/>
+        Year: ${data.year} | Branch: ${data.branch} | Institute: ${data.institute}
+      `;
+    });
+
+    document.getElementById("resetFbBtn").addEventListener("click", () => {
+      document.getElementById("fbReceipt").style.display = "none";
+    });
+  </script>
 </body>
 </html>
