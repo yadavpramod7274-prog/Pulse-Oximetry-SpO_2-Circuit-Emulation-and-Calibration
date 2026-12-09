@@ -181,6 +181,20 @@
       margin-bottom: 14px;
     }
 
+    /* Reference Hyperlinks */
+    .ref-link {
+      color: #0284c7;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dashed #0284c7;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .ref-link:hover {
+      color: #ea580c;
+      border-bottom-color: #ea580c;
+    }
+
     /* Simulation Section */
     .sim-grid {
       display: grid;
@@ -351,16 +365,45 @@
 
     .quiz-card label {
       display: block;
-      padding: 4px 0;
+      padding: 4px 6px;
+      border-radius: 4px;
       cursor: pointer;
       color: #334155;
       font-size: 0.94rem;
     }
 
+    .quiz-card label:hover {
+      background: #eef2f6;
+    }
+
     .quiz-status {
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-top: 6px;
+      display: none;
+      font-size: 0.87rem;
+      line-height: 1.5;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 6px;
+    }
+
+    .quiz-status.stat-right {
+      display: block;
+      background: #ecfdf5;
+      border-left: 4px solid #059669;
+      color: #065f46;
+    }
+
+    .quiz-status.stat-wrong {
+      display: block;
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    .quiz-status.stat-unanswered {
+      display: block;
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      color: #78350f;
     }
 
     /* References Cards */
@@ -505,6 +548,7 @@
       <!-- 3. PRETEST (10 QUESTIONS) -->
       <section class="tab-panel" id="pretest">
         <h2 class="section-heading">Pretest (10 Questions)</h2>
+        <p>Answer the questions below and click <strong>Submit Pretest</strong> to see right/wrong results with detailed reasons.</p>
         <div id="pretestContainer"></div>
         <button type="button" class="btn btn-blue" onclick="evaluateQuiz('pre')">Submit Pretest</button>
         <button type="button" class="btn btn-gray" onclick="resetQuiz('pre')">Reset</button>
@@ -617,33 +661,70 @@
       <!-- 6. POSTTEST (10 POST-EXPERIMENT QUESTIONS) -->
       <section class="tab-panel" id="posttest">
         <h2 class="section-heading">Posttest (10 Post-Experiment Questions)</h2>
+        <p>Select your answers and click <strong>Submit Posttest</strong> to see right/wrong results with explanations.</p>
         <div id="posttestContainer"></div>
         <button type="button" class="btn btn-blue" onclick="evaluateQuiz('post')">Submit Posttest</button>
         <button type="button" class="btn btn-gray" onclick="resetQuiz('post')">Reset</button>
         <p id="postScoreBox" style="margin-top:12px; font-weight:700; color:#0f766e;"></p>
       </section>
 
-      <!-- 7. REFERENCES (BOOKS & TECHNIQUES) -->
+      <!-- 7. REFERENCES (BOOKS & TECHNIQUES WITH LINKS) -->
       <section class="tab-panel" id="references">
         <h2 class="section-heading">References (Books &amp; Techniques)</h2>
         <div class="ref-grid">
           <div class="box">
             <div class="box-title">Recommended Books</div>
             <ul>
-              <li><strong>Webster, J. G. (Ed.).</strong> <em>Medical Instrumentation: Application and Design</em> (5th Ed.). Wiley. — Chapter on Optical Sensors &amp; Pulse Oximetry.</li>
-              <li><strong>Webster, J. G.</strong> <em>Design of Pulse Oximeters</em>. CRC Press / Institute of Physics Publishing.</li>
-              <li><strong>Khandpur, R. S.</strong> <em>Handbook of Biomedical Instrumentation</em>. McGraw Hill Education.</li>
-              <li><strong>Bronzino, J. D., &amp; Peterson, D. R.</strong> <em>Biomedical Engineering Fundamentals</em>. CRC Press.</li>
+              <li>
+                <strong>Webster, J. G. (Ed.).</strong>
+                <a class="ref-link" href="https://www.wiley.com/en-us/Medical+Instrumentation%3A+Application+and+Design%2C+5th+Edition-p-9781119457336" target="_blank" rel="noopener noreferrer">
+                  <em>Medical Instrumentation: Application and Design</em> (5th Ed.)
+                </a>, Wiley. — Chapter on Optical Sensors &amp; Pulse Oximetry.
+              </li>
+              <li>
+                <strong>Webster, J. G.</strong>
+                <a class="ref-link" href="https://www.routledge.com/Design-of-Pulse-Oximeters/Webster/p/book/9780750304672" target="_blank" rel="noopener noreferrer">
+                  <em>Design of Pulse Oximeters</em>
+                </a>, CRC Press / Institute of Physics Publishing.
+              </li>
+              <li>
+                <strong>Khandpur, R. S.</strong>
+                <a class="ref-link" href="https://www.mheducation.co.in/handbook-of-biomedical-instrumentation-9789339205430-india" target="_blank" rel="noopener noreferrer">
+                  <em>Handbook of Biomedical Instrumentation</em>
+                </a>, McGraw Hill Education.
+              </li>
+              <li>
+                <strong>Bronzino, J. D., &amp; Peterson, D. R.</strong>
+                <a class="ref-link" href="https://www.routledge.com/Biomedical-Engineering-Fundamentals/Bronzino-Peterson/p/book/9781439825181" target="_blank" rel="noopener noreferrer">
+                  <em>Biomedical Engineering Fundamentals</em>
+                </a>, CRC Press.
+              </li>
             </ul>
           </div>
 
           <div class="box">
             <div class="box-title">Techniques Used in Emulation</div>
             <ul>
-              <li><strong>Dual-Wavelength Spectrophotometry:</strong> Time-division multiplexing of Red (660 nm) and Infrared (940 nm) LEDs onto a single photodiode.</li>
-              <li><strong>Beer–Lambert Optical Attenuation Modeling:</strong> Exponential absorption separation into static (DC) and pulsatile arterial (AC) paths.</li>
-              <li><strong>Ratio-of-Ratios (R) Normalization:</strong> Computing <code>(AC_red/DC_red) / (AC_ir/DC_ir)</code> to cancel LED intensity drift.</li>
-              <li><strong>Transimpedance Amplification (TIA) &amp; Ambient Cancellation:</strong> Photodiode current-to-voltage conversion with dark-phase ambient light subtraction.</li>
+              <li>
+                <a class="ref-link" href="https://www.ti.com/lit/an/slaa655/slaa655.pdf" target="_blank" rel="noopener noreferrer">
+                  <strong>Dual-Wavelength Spectrophotometry (TI App Note SLAA655):</strong>
+                </a> Time-division multiplexing of Red (660 nm) and Infrared (940 nm) LEDs onto a single photodiode.
+              </li>
+              <li>
+                <a class="ref-link" href="https://www.ncbi.nlm.nih.gov/books/NBK470348/" target="_blank" rel="noopener noreferrer">
+                  <strong>Beer–Lambert Optical Attenuation Modeling (NCBI StatPearls):</strong>
+                </a> Exponential absorption separation into static (DC) and pulsatile arterial (AC) paths.
+              </li>
+              <li>
+                <a class="ref-link" href="https://www.analog.com/en/resources/technical-articles/fundamentals-of-pulse-oximetry.html" target="_blank" rel="noopener noreferrer">
+                  <strong>Ratio-of-Ratios (R) Normalization (Analog Devices):</strong>
+                </a> Computing <code>(AC_red/DC_red) / (AC_ir/DC_ir)</code> to cancel LED intensity drift.
+              </li>
+              <li>
+                <a class="ref-link" href="https://www.ti.com/lit/an/sboa268a/sboa268a.pdf" target="_blank" rel="noopener noreferrer">
+                  <strong>Transimpedance Amplification (TIA) &amp; Ambient Cancellation (TI SBOA268A):</strong>
+                </a> Photodiode current-to-voltage conversion with dark-phase ambient light subtraction.
+              </li>
             </ul>
           </div>
         </div>
@@ -722,31 +803,131 @@
       });
     });
 
-    // 10 Pretest Questions & 10 Posttest Questions
+    // 10 Pretest Questions & 10 Posttest Questions with Reasons
     const quizData = {
       pre: [
-        { q: "1. Which physical law forms the basis of optical absorption in pulse oximetry?", opts: ["Beer–Lambert Law", "Ohm's Law", "Faraday's Law", "Hooke's Law"], ans: 0 },
-        { q: "2. What are the two standard LED wavelengths used in a pulse oximeter?", opts: ["450 nm and 550 nm", "660 nm (Red) and 940 nm (Infrared)", "300 nm and 700 nm", "800 nm and 1200 nm"], ans: 1 },
-        { q: "3. Which hemoglobin species absorbs more Red light (660 nm)?", opts: ["Oxyhemoglobin (HbO₂)", "Deoxyhemoglobin (Hb)", "Carboxyhemoglobin equally", "Plasma protein"], ans: 1 },
-        { q: "4. Which hemoglobin species absorbs more Infrared light (940 nm)?", opts: ["Deoxyhemoglobin (Hb)", "Oxyhemoglobin (HbO₂)", "Bilirubin", "Melanin only"], ans: 1 },
-        { q: "5. What does the AC component of a photoplethysmogram (PPG) represent?", opts: ["Static venous blood", "Bone absorption", "Pulsatile arterial blood volume changes", "Ambient room light"], ans: 2 },
-        { q: "6. What does the DC component of a PPG signal primarily represent?", opts: ["Non-pulsatile tissue, skin, bone, and venous blood", "Heart rate variability", "Arterial systolic peak only", "Power-line noise"], ans: 0 },
-        { q: "7. Which sensor converts transmitted optical intensity into an electrical current?", opts: ["Thermistor", "Photodetector (Photodiode)", "Piezoelectric crystal", "Strain gauge"], ans: 1 },
-        { q: "8. What is the normal healthy arterial SpO₂ range in humans?", opts: ["70% – 80%", "82% – 88%", "95% – 100%", "60% – 75%"], ans: 2 },
-        { q: "9. Why are two wavelengths required instead of a single wavelength?", opts: ["To measure temperature", "To distinguish HbO₂ from Hb independent of path length", "To increase LED brightness", "To reduce battery voltage"], ans: 1 },
-        { q: "10. What is the formula for the Ratio of Ratios (R)?", opts: ["(AC_red + DC_red) / (AC_ir + DC_ir)", "(AC_red / DC_red) / (AC_ir / DC_ir)", "(DC_red / AC_red) × (DC_ir / AC_ir)", "AC_red − AC_ir"], ans: 1 }
+        {
+          q: "1. Which physical law forms the basis of optical absorption in pulse oximetry?",
+          opts: ["Beer–Lambert Law", "Ohm's Law", "Faraday's Law", "Hooke's Law"],
+          ans: 0,
+          reason: "The Beer–Lambert Law (A = ε·c·d) relates light attenuation to the molar absorptivity and concentration of oxyhemoglobin (HbO₂) and deoxyhemoglobin (Hb)."
+        },
+        {
+          q: "2. What are the two standard LED wavelengths used in a pulse oximeter?",
+          opts: ["450 nm and 550 nm", "660 nm (Red) and 940 nm (Infrared)", "300 nm and 700 nm", "800 nm and 1200 nm"],
+          ans: 1,
+          reason: "660 nm (Red) and 940 nm (Infrared) sit on opposite sides of the 805 nm isosbestic point, providing strong optical contrast between Hb and HbO₂."
+        },
+        {
+          q: "3. Which hemoglobin species absorbs more Red light (660 nm)?",
+          opts: ["Oxyhemoglobin (HbO₂)", "Deoxyhemoglobin (Hb)", "Carboxyhemoglobin equally", "Plasma protein"],
+          ans: 1,
+          reason: "Deoxyhemoglobin (Hb) has a significantly higher molar extinction coefficient at 660 nm than oxyhemoglobin, which is why deoxygenated blood appears darker."
+        },
+        {
+          q: "4. Which hemoglobin species absorbs more Infrared light (940 nm)?",
+          opts: ["Deoxyhemoglobin (Hb)", "Oxyhemoglobin (HbO₂)", "Bilirubin", "Melanin only"],
+          ans: 1,
+          reason: "At 940 nm in the near-infrared region, oxyhemoglobin (HbO₂) absorbs more light than deoxyhemoglobin (Hb)."
+        },
+        {
+          q: "5. What does the AC component of a photoplethysmogram (PPG) represent?",
+          opts: ["Static venous blood", "Bone absorption", "Pulsatile arterial blood volume changes", "Ambient room light"],
+          ans: 2,
+          reason: "Each cardiac systole expands arterial vessels slightly, creating a small rhythmic AC modulation superimposed on the large DC baseline."
+        },
+        {
+          q: "6. What does the DC component of a PPG signal primarily represent?",
+          opts: ["Non-pulsatile tissue, skin, bone, and venous blood", "Heart rate variability", "Arterial systolic peak only", "Power-line noise"],
+          ans: 0,
+          reason: "Skin, bone, connective tissue, and non-pulsatile venous/capillary blood absorb light steadily, forming the constant DC baseline."
+        },
+        {
+          q: "7. Which sensor converts transmitted optical intensity into an electrical current?",
+          opts: ["Thermistor", "Photodetector (Photodiode)", "Piezoelectric crystal", "Strain gauge"],
+          ans: 1,
+          reason: "A silicon PIN photodiode generates a photocurrent proportional to the transmitted Red and IR light intensity arriving through the tissue."
+        },
+        {
+          q: "8. What is the normal healthy arterial SpO₂ range in humans?",
+          opts: ["70% – 80%", "82% – 88%", "95% – 100%", "60% – 75%"],
+          ans: 2,
+          reason: "Healthy individuals at sea level typically maintain arterial oxygen saturation (SpO₂) between 95% and 100%; values below 90% indicate hypoxemia."
+        },
+        {
+          q: "9. Why are two wavelengths required instead of a single wavelength?",
+          opts: ["To measure temperature", "To distinguish HbO₂ from Hb independent of path length", "To increase LED brightness", "To reduce battery voltage"],
+          ans: 1,
+          reason: "Solving for two unknown chromophore concentrations (HbO₂ and Hb) while canceling unknown tissue thickness requires optical measurements at two distinct wavelengths."
+        },
+        {
+          q: "10. What is the formula for the Ratio of Ratios (R)?",
+          opts: ["(AC_red + DC_red) / (AC_ir + DC_ir)", "(AC_red / DC_red) / (AC_ir / DC_ir)", "(DC_red / AC_red) × (DC_ir / AC_ir)", "AC_red − AC_ir"],
+          ans: 1,
+          reason: "Dividing AC by DC normalizes each channel for LED intensity and skin attenuation, and taking the Red-to-IR ratio (R) maps directly to SpO₂."
+        }
       ],
       post: [
-        { q: "1. In the simulation, when Arterial SpO₂ decreases from 98% to 75%, how does Ratio R behave?", opts: ["Ratio R increases significantly", "Ratio R becomes zero", "Ratio R remains constant", "Ratio R turns negative"], ans: 0 },
-        { q: "2. How does increasing Skin Pigmentation (melanin factor) affect the raw photodetector signal?", opts: ["Increases transmitted DC amplitude", "Attenuates baseline DC light intensity", "Doubles the heart rate", "Eliminates AC pulsation completely"], ans: 1 },
-        { q: "3. What happens to the simulated PPG waveform when Ambient Light (%) is increased?", opts: ["DC offset and random high-frequency noise increase", "Signal becomes completely noise-free", "Heart rate drops to 40 BPM", "IR channel turns off"], ans: 0 },
-        { q: "4. Why did high uncompensated ambient light cause an error in Measured SpO₂?", opts: ["It adds extra DC offset, distorting the AC/DC normalization", "It changes blood hemoglobin directly", "It cools down the LED", "It increases arterial pressure"], ans: 0 },
-        { q: "5. What is the purpose of clicking 'Auto-Calibrate' in the experiment?", opts: ["To reset heart rate to 0", "To adjust TIA Calibration Gain and minimize SpO₂ measurement error", "To turn off ambient light", "To change LED wavelength"], ans: 1 },
-        { q: "6. When Heart Rate (BPM) was increased from 60 to 140 BPM in the simulation, what changed on the graph?", opts: ["Pulse cycle frequency increased (more peaks per second)", "Only DC voltage shifted", "Red and IR colors swapped", "Calibration slope became zero"], ans: 0 },
-        { q: "7. At an SpO₂ of around 85%, what is the approximate value of Ratio R?", opts: ["~0.5", "~1.0", "~2.5", "~0.1"], ans: 1 },
-        { q: "8. Why is AC divided by DC (AC/DC) for each channel before taking their ratio?", opts: ["To normalize pulsatile signals against LED intensity and tissue thickness variations", "To amplify 50 Hz interference", "To convert analog to digital", "To remove systolic peaks"], ans: 0 },
-        { q: "9. Which circuit stage converts photodiode current into a measurable voltage signal?", opts: ["Transimpedance Amplifier (TIA)", "Bridge Rectifier", "Voltage Regulator", "Step-down Transformer"], ans: 0 },
-        { q: "10. How do real pulse oximeters reject ambient light during hardware operation?", opts: ["By time-multiplexing LEDs with a dark (both LEDs OFF) sampling phase", "By using a 50 Hz notch filter only", "By increasing skin pigmentation", "By lowering sampling rate to 1 Hz"], ans: 0 }
+        {
+          q: "1. In the simulation, when Arterial SpO₂ decreases from 98% to 75%, how does Ratio R behave?",
+          opts: ["Ratio R increases significantly", "Ratio R becomes zero", "Ratio R remains constant", "Ratio R turns negative"],
+          ans: 0,
+          reason: "Lower SpO₂ means higher deoxyhemoglobin (Hb), which increases Red (660 nm) AC absorption relative to IR (940 nm), causing Ratio R to rise."
+        },
+        {
+          q: "2. How does increasing Skin Pigmentation (melanin factor) affect the raw photodetector signal?",
+          opts: ["Increases transmitted DC amplitude", "Attenuates baseline DC light intensity", "Doubles the heart rate", "Eliminates AC pulsation completely"],
+          ans: 1,
+          reason: "Higher melanin concentration absorbs more incident light in the epidermis, reducing the transmitted DC baseline reaching the photodiode."
+        },
+        {
+          q: "3. What happens to the simulated PPG waveform when Ambient Light (%) is increased?",
+          opts: ["DC offset and random high-frequency noise increase", "Signal becomes completely noise-free", "Heart rate drops to 40 BPM", "IR channel turns off"],
+          ans: 0,
+          reason: "External room/sunlight leaks into the photodiode, adding an unwanted DC offset and fluctuating noise that degrade signal-to-noise ratio."
+        },
+        {
+          q: "4. Why did high uncompensated ambient light cause an error in Measured SpO₂?",
+          opts: ["It adds extra DC offset, distorting the AC/DC normalization", "It changes blood hemoglobin directly", "It cools down the LED", "It increases arterial pressure"],
+          ans: 0,
+          reason: "Uncompensated ambient light inflates DC_red and DC_ir unequally, skewing the AC/DC modulation ratios and biasing the computed R value."
+        },
+        {
+          q: "5. What is the purpose of clicking 'Auto-Calibrate' in the experiment?",
+          opts: ["To reset heart rate to 0", "To adjust TIA Calibration Gain and minimize SpO₂ measurement error", "To turn off ambient light", "To change LED wavelength"],
+          ans: 1,
+          reason: "Auto-Calibrate optimizes the analog front-end TIA gain factor to compensate for attenuation and offset bias so Measured SpO₂ matches true Arterial SpO₂."
+        },
+        {
+          q: "6. When Heart Rate (BPM) was increased from 60 to 140 BPM in the simulation, what changed on the graph?",
+          opts: ["Pulse cycle frequency increased (more peaks per second)", "Only DC voltage shifted", "Red and IR colors swapped", "Calibration slope became zero"],
+          ans: 0,
+          reason: "Heart rate determines the fundamental frequency (f = BPM / 60 Hz) of the pulsatile arterial waveform, compressing more cardiac cycles into the time window."
+        },
+        {
+          q: "7. At an SpO₂ of around 85%, what is the approximate value of Ratio R?",
+          opts: ["~0.5", "~1.0", "~2.5", "~0.1"],
+          ans: 1,
+          reason: "Using the standard empirical calibration curve (SpO₂ ≈ 110 − 25·R), an R value of 1.0 corresponds to approximately 85% oxygen saturation."
+        },
+        {
+          q: "8. Why is AC divided by DC (AC/DC) for each channel before taking their ratio?",
+          opts: ["To normalize pulsatile signals against LED intensity and tissue thickness variations", "To amplify 50 Hz interference", "To convert analog to digital", "To remove systolic peaks"],
+          ans: 0,
+          reason: "Both AC and DC scale proportionally with LED brightness and static tissue path length, so dividing AC by DC cancels those common-mode factors."
+        },
+        {
+          q: "9. Which circuit stage converts photodiode current into a measurable voltage signal?",
+          opts: ["Transimpedance Amplifier (TIA)", "Bridge Rectifier", "Voltage Regulator", "Step-down Transformer"],
+          ans: 0,
+          reason: "A Transimpedance Amplifier (op-amp with a feedback resistor Rf) converts nanoampere/microampere photodiode currents into a low-impedance voltage (V = I_pd × Rf)."
+        },
+        {
+          q: "10. How do real pulse oximeters reject ambient light during hardware operation?",
+          opts: ["By time-multiplexing LEDs with a dark (both LEDs OFF) sampling phase", "By using a 50 Hz notch filter only", "By increasing skin pigmentation", "By lowering sampling rate to 1 Hz"],
+          ans: 0,
+          reason: "Hardware pulse oximeters cycle through Red-ON, Dark (both OFF), and IR-ON phases hundreds of times per second, subtracting the Dark ambient reading from each LED sample."
+        }
       ]
     };
 
@@ -771,19 +952,21 @@
       list.forEach((item, idx) => {
         const chosen = document.querySelector(`input[name="${type}_q_${idx}"]:checked`);
         const statEl = document.getElementById(`${type}_stat_${idx}`);
+        statEl.className = "quiz-status";
+
         if (!chosen) {
-          statEl.style.color = "#d97706";
-          statEl.textContent = "Not answered.";
+          statEl.classList.add("stat-unanswered");
+          statEl.innerHTML = `<strong>⚠ Not Answered!</strong> (Correct Answer: <em>${item.opts[item.ans]}</em>)<br/><strong>Reason:</strong> ${item.reason}`;
         } else if (Number(chosen.value) === item.ans) {
           score++;
-          statEl.style.color = "#059669";
-          statEl.textContent = "✓ Correct";
+          statEl.classList.add("stat-right");
+          statEl.innerHTML = `<strong>✓ Right!</strong><br/><strong>Reason:</strong> ${item.reason}`;
         } else {
-          statEl.style.color = "#dc2626";
-          statEl.textContent = `✗ Incorrect (Correct: ${item.opts[item.ans]})`;
+          statEl.classList.add("stat-wrong");
+          statEl.innerHTML = `<strong>✗ Wrong!</strong> (Correct Answer: <em>${item.opts[item.ans]}</em>)<br/><strong>Reason:</strong> ${item.reason}`;
         }
       });
-      document.getElementById(`${type}ScoreBox`).textContent = `Total Score: ${score} / ${list.length}`;
+      document.getElementById(`${type}ScoreBox`).textContent = `Total Score: ${score} / ${list.length} (${Math.round((score / list.length) * 100)}%)`;
     }
 
     function resetQuiz(type) {
